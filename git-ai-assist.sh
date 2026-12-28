@@ -33,7 +33,7 @@ CURRENT_CONFIG_FILE="$CURRENT_DIR/.git-ai-assist/config.env"
 # ===========================
 # Defaults
 # ===========================
-DEFAULT_MODEL="llama-3.3-70b-versatile"
+DEFAULT_MODEL="openai/gpt-oss-120b"
 DEFAULT_TEMPERATURE=0.7
 DEFAULT_MAX_TOKENS=800
 
