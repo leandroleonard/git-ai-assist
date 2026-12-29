@@ -2,7 +2,7 @@
 
 # ============================================================
 # git-ai-assist — Install Script
-# Usage: curl -fsSL https://raw.githubusercontent.com/leandroleonard/git-ai-assist/main/install.sh | bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/leandroleonard/git-ai-assist/v2.0.0/install.sh | bash
 # ============================================================
 
 set -euo pipefail
@@ -21,11 +21,12 @@ NC='\033[0m'
 # Config
 # ===========================
 REPO_URL="https://github.com/leandroleonard/git-ai-assist"
-RAW_URL="https://raw.githubusercontent.com/leandroleonard/git-ai-assist/main"
+RELEASE_TAG="v2.0.0"
+RAW_URL="https://raw.githubusercontent.com/leandroleonard/git-ai-assist/$RELEASE_TAG"
 INSTALL_DIR="$HOME/.local/bin"
 SCRIPT_NAME="git-ai-assist"
 SCRIPT_URL="$RAW_URL/git-ai-assist.sh"
-VERSION="1.0.6"
+VERSION="2.0.0"
 
 # ===========================
 # Helpers
@@ -133,7 +134,7 @@ check_requirements() {
 # Download script
 # ===========================
 download_script() {
-    step "Downloading $SCRIPT_NAME from GitHub..."
+    step "Downloading $SCRIPT_NAME $RELEASE_TAG from GitHub..."
 
     local tmp_file
     tmp_file=$(mktemp /tmp/git-ai-assist.XXXXXX.sh)
@@ -286,23 +287,26 @@ verify_installation() {
 # ===========================
 show_next_steps() {
     echo "" >&2
-    success "git-ai-assist v$VERSION installed successfully!"
-    echo -e "${BLUE}Next steps:${NC}" >&2
+    success "git-ai-assist v$VERSION instalado com sucesso!"
+    echo -e "${BLUE}Próximos passos:${NC}" >&2
     echo "" >&2
-    echo "  1. Initialize your project:" >&2
+    echo "  1. Configure o provedor de IA:" >&2
+    echo -e "     ${CYAN}git-ai-assist config${NC}" >&2
+    echo "" >&2
+    echo "  2. Teste a configuração:" >&2
+    echo -e "     ${CYAN}git-ai-assist doctor${NC}" >&2
+    echo "" >&2
+    echo "  3. Inicialize o projeto (opcional):" >&2
     echo -e "     ${CYAN}cd /seu/projeto${NC}" >&2
     echo -e "     ${CYAN}git-ai-assist init${NC}" >&2
     echo "" >&2
-    echo "  2. Generate your first commit message:" >&2
-    echo -e "     ${CYAN}git-ai-assist gen-commit${NC}" >&2
+    echo "  4. Pergunte algo ao assistente:" >&2
+    echo -e "     ${CYAN}git-ai-assist ask \"como resetar o último commit?\"${NC}" >&2
     echo "" >&2
-    echo "  3. Generate a daily report:" >&2
-    echo -e "     ${CYAN}git-ai-assist gen-report${NC}" >&2
-    echo "" >&2
-    echo "  4. View all commands:" >&2
+    echo "  5. Veja todos os comandos:" >&2
     echo -e "     ${CYAN}git-ai-assist --help${NC}" >&2
     echo "" >&2
-    echo -e "${YELLOW}Documentation: $REPO_URL${NC}" >&2
+    echo -e "${YELLOW}Documentação: $REPO_URL${NC}" >&2
     echo "" >&2
 }
 
@@ -341,7 +345,7 @@ main "$@" || {
     echo "  - Check your internet connection" >&2
     echo "  - Verify repository URL: $REPO_URL" >&2
     echo "  - Check permissions: $INSTALL_DIR" >&2
-    echo "  - Manual install: See $REPO_URL/blob/main/README.md" >&2
+    echo "  - Manual install: See $REPO_URL/blob/$RELEASE_TAG/README.md" >&2
     echo "" >&2
     exit 1
 }
