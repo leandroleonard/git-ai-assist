@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # git-ai-assist.sh
-# Git AI Assist — Assistente Git completo com IA
+# Git AI Assist — Assistente Git  com IA
 # Version: 2.0.0
 # License: MIT
 #

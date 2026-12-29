@@ -2,12 +2,12 @@
 
 > Assistente Git para o terminal que usa IA para gerar commits, relatórios, descrições de PR, revisões e respostas curtas sobre comandos Git.
 
-O **Git AI Assist** analisa o contexto do repositório — principalmente `git status` e diffs — e conversa com o provedor de IA configurado por você. Ele não hospeda nenhum modelo: você usa sua própria chave de API ou um modelo local com Ollama.
+O **Git AI Assist** analisa o contexto do repositório (`git status` e diffs) e conversa com o provedor de IA configurado por você. Ele não hospeda nenhum modelo: você usa sua própria chave de API ou um modelo local com Ollama.
 
 ## Recursos
 
 - **Múltiplos provedores**: Groq, OpenAI, xAI Grok, DeepSeek, OpenRouter, Ollama, Anthropic e provedor customizado.
-- **`ask`**: resposta curta para dúvidas como “como resetar o último commit?”. Perguntas comuns — resetar/desfazer commits, ver histórico e descartar alterações não commitadas — são respondidas por uma base local, **sem IA e sem gastar tokens**. Se a resposta trouxer comandos, eles só são executados depois da sua confirmação.
+- **`ask`**: resposta para dúvidas como “como resetar o último commit?”. Perguntas comuns — resetar/desfazer commits, ver histórico e descartar alterações não commitadas — são respondidas por uma base local, **sem IA e sem consumo de tokens**. Se a resposta trouxer comandos, eles só são executados depois da sua confirmação.
 - **`chat`**: conversa interativa no terminal, com contexto recente da sessão.
 - **`gen-commit`**: mensagem de commit no padrão Conventional Commits.
 - **`gen-report`**: relatório diário de trabalho em português.
