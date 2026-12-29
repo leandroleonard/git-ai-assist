@@ -2,7 +2,7 @@
 
 # ============================================================
 # git-ai-assist — Install Script
-# Usage: curl -fsSL https://raw.githubusercontent.com/leandroleonard/git-ai-assist/v2.0.0/install.sh | bash
+# Usage: curl -fsSL https://raw.githubusercontent.com/leandroleonard/git-ai-assist/v2.0.1/install.sh | bash
 # ============================================================
 
 set -euo pipefail
@@ -10,23 +10,25 @@ set -euo pipefail
 # ===========================
 # Colors
 # ===========================
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-CYAN='\033[0;36m'
-NC='\033[0m'
+# $'\033[...]' (ANSI-C quoting) grava o caractere ESC real na variável,
+# e não o texto "\033" — assim funciona tanto com echo -e quanto sem ele.
+RED=$'\033[0;31m'
+GREEN=$'\033[0;32m'
+YELLOW=$'\033[1;33m'
+BLUE=$'\033[0;34m'
+CYAN=$'\033[0;36m'
+NC=$'\033[0m'
 
 # ===========================
 # Config
 # ===========================
 REPO_URL="https://github.com/leandroleonard/git-ai-assist"
-RELEASE_TAG="v2.0.0"
+RELEASE_TAG="v2.0.1"
 RAW_URL="https://raw.githubusercontent.com/leandroleonard/git-ai-assist/$RELEASE_TAG"
 INSTALL_DIR="$HOME/.local/bin"
 SCRIPT_NAME="git-ai-assist"
 SCRIPT_URL="$RAW_URL/git-ai-assist.sh"
-VERSION="2.0.0"
+VERSION="2.0.1"
 
 # ===========================
 # Helpers
