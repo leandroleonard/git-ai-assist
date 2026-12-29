@@ -2,7 +2,7 @@
 
 # git-ai-assist.sh
 # Git AI Assist — Assistente Git  com IA
-# Version: 2.0.0
+# Version: 2.0.1
 # License: MIT
 #
 # Comandos:
@@ -10,7 +10,7 @@
 #   gen-commit | gen-report | gen-pr | review | explain | changelog
 #   ask | chat | see-alt | history
 #
-# Instalação: curl -fsSL https://raw.githubusercontent.com/leandroleonard/git-ai-assist/v2.0.0/install.sh | bash
+# Instalação: curl -fsSL https://raw.githubusercontent.com/leandroleonard/git-ai-assist/v2.0.1/install.sh | bash
 
 # Sem -e: vários comandos Git podem terminar com erro em situações benignas
 # (diff vazio, ref opcional ausente) e são tratados explicitamente.
@@ -19,9 +19,12 @@ set -uo pipefail
 # ===========================
 # Colors
 # ===========================
+# $'\033[...]' (ANSI-C quoting) grava o caractere ESC real na variável,
+# e não o texto "\033". Isso é necessário para o heredoc da ajuda (show_help),
+# que — ao contrário do echo -e — não interpreta escapes.
 if [ -t 1 ]; then
-    RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
-    BLUE='\033[0;34m'; MAGENTA='\033[0;35m'; CYAN='\033[0;36m'; BOLD='\033[1m'; NC='\033[0m'
+    RED=$'\033[0;31m'; GREEN=$'\033[0;32m'; YELLOW=$'\033[1;33m'
+    BLUE=$'\033[0;34m'; MAGENTA=$'\033[0;35m'; CYAN=$'\033[0;36m'; BOLD=$'\033[1m'; NC=$'\033[0m'
 else
     RED=''; GREEN=''; YELLOW=''; BLUE=''; MAGENTA=''; CYAN=''; BOLD=''; NC=''
 fi
@@ -40,7 +43,7 @@ CURRENT_CONFIG_FILE="$CURRENT_DIR/.git-ai-assist/config.env"
 # ===========================
 # Defaults
 # ===========================
-VERSION="2.0.0"
+VERSION="2.0.1"
 DEFAULT_MODEL="openai/gpt-oss-120b"
 DEFAULT_TEMPERATURE=0.7
 DEFAULT_MAX_TOKENS=800
@@ -1100,7 +1103,7 @@ ${BOLD}Opções globais:${NC}
   -v, --version       Versão
 
 ${BOLD}Provedores:${NC} Groq, OpenAI, xAI Grok, DeepSeek, OpenRouter, Ollama, Anthropic, custom
-${BOLD}Instalação:${NC} curl -fsSL https://raw.githubusercontent.com/leandroleonard/git-ai-assist/v2.0.0/install.sh | bash
+${BOLD}Instalação:${NC} curl -fsSL https://raw.githubusercontent.com/leandroleonard/git-ai-assist/v2.0.1/install.sh | bash
 EOF
 }
 

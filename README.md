@@ -30,10 +30,10 @@ O **Git AI Assist** analisa o contexto do repositório (`git status` e diffs) e 
 ### Via curl — versão fixa da release (recomendado)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/leandroleonard/git-ai-assist/v2.0.0/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/leandroleonard/git-ai-assist/v2.0.1/install.sh | bash
 ```
 
-O instalador baixa o `git-ai-assist.sh` da tag `v2.0.0`, instala em `~/.local/bin/git-ai-assist`, ajusta o `PATH` se necessário e verifica a instalação. Para atualizar depois, basta rodar o comando da nova tag quando ela for publicada.
+O instalador baixa o `git-ai-assist.sh` da tag `v2.0.1`, instala em `~/.local/bin/git-ai-assist`, ajusta o `PATH` se necessário e verifica a instalação. Para atualizar depois, basta rodar o comando da nova tag quando ela for publicada.
 
 ### Manual
 
