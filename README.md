@@ -1,412 +1,285 @@
 # Git AI Assist
 
-> Generate commit messages and daily reports with AI based on your Git changes.
+> Assistente Git para o terminal que usa IA para gerar commits, relatórios, descrições de PR, revisões e respostas curtas sobre comandos Git.
 
-**Git AI Assist** is a command-line tool that uses Artificial Intelligence to turn your project's changes into **professional commit messages** and **daily development reports**.
+O **Git AI Assist** analisa o contexto do repositório — principalmente `git status` e diffs — e conversa com o provedor de IA configurado por você. Ele não hospeda nenhum modelo: você usa sua própria chave de API ou um modelo local com Ollama.
 
-Instead of sending the entire source code to the AI, the tool primarily uses **Git diffs** to describe what has changed.
+## Recursos
 
-This allows it to generate contextualized text without Git AI Assist needing to maintain a copy of your project.
-
-> **Important:** the tool requires access to an AI provider through an **API key** or equivalent credential. Git AI Assist does not provide or host the AI model itself.
-
----
-
-# Requirements
-
-Before using Git AI Assist, you need:
-
-* Git installed.
-* A Linux system compatible with the installation methods described below.
-* An API key from one of the supported AI providers.
-
-## API Key
-
-Git AI Assist requires credentials to send requests to the AI provider's API.
-
-During the initial setup, the tool will ask for:
-
-1. Your AI provider.
-2. Your API key.
-3. Project-specific configuration.
-
-The API key is used to authenticate requests made to the selected provider's API.
+- **Múltiplos provedores**: Groq, OpenAI, xAI Grok, DeepSeek, OpenRouter, Ollama, Anthropic e provedor customizado.
+- **`ask`**: resposta curta para dúvidas como “como resetar o último commit?”. Perguntas comuns — resetar/desfazer commits, ver histórico e descartar alterações não commitadas — são respondidas por uma base local, **sem IA e sem gastar tokens**. Se a resposta trouxer comandos, eles só são executados depois da sua confirmação.
+- **`chat`**: conversa interativa no terminal, com contexto recente da sessão.
+- **`gen-commit`**: mensagem de commit no padrão Conventional Commits.
+- **`gen-report`**: relatório diário de trabalho em português.
+- **`gen-pr`, `review`, `explain` e `changelog`**: descrição de PR, revisão de código, explicação de commits e changelog em Markdown.
+- **`doctor`**: verifica dependências, configuração, repositório e conectividade com a API.
+- **Economia de tokens**: `ask`, `chat` e `review` podem usar um modelo rápido opcional; respostas do `ask` são propositalmente curtas.
 
 ---
 
-# 📦 Installation
+## Requisitos
 
-There are several ways to install Git AI Assist.
+- Linux ou outro ambiente com Bash 4+.
+- `git`, `curl` e `jq` instalados.
+- Uma chave de API de um provedor suportado **ou** o Ollama rodando localmente.
 
-## Method 1 — Download the script
+---
 
-Download `git-ai-assist.sh` from the repository:
+## Instalação
 
-**REPOSITORY URL**
+### Via curl — versão fixa da release (recomendado)
 
-Then make the file executable:
+```bash
+curl -fsSL https://raw.githubusercontent.com/leandroleonard/git-ai-assist/v2.0.0/install.sh | bash
+```
+
+O instalador baixa o `git-ai-assist.sh` da tag `v2.0.0`, instala em `~/.local/bin/git-ai-assist`, ajusta o `PATH` se necessário e verifica a instalação. Para atualizar depois, basta rodar o comando da nova tag quando ela for publicada.
+
+### Manual
+
+Baixe `git-ai-assist.sh`, torne-o executável e coloque-o em um diretório do `PATH`:
 
 ```bash
 chmod +x git-ai-assist.sh
-```
-
-Optionally, move it to a directory available in your `PATH`:
-
-```bash
 sudo mv git-ai-assist.sh /usr/local/bin/git-ai-assist
 ```
 
-You can then run the command directly:
-
-```bash
-git-ai-assist
-```
-
----
-
-## Method 2 — Clone the repository
-
-Clone the project:
+### Clonando o repositório
 
 ```bash
 git clone https://github.com/leandroleonard/git-ai-assist.git
-```
-
-Enter the project directory:
-
-```bash
 cd git-ai-assist
-```
-
-Make the script executable:
-
-```bash
 chmod +x git-ai-assist.sh
-```
-
-Create a link so the command is available in your `PATH`:
-
-```bash
 sudo ln -s "$(pwd)/git-ai-assist.sh" /usr/local/bin/git-ai-assist
 ```
 
-You can now run:
-
-```bash
-git-ai-assist
-```
-
 ---
 
-# ⚙️ Initial configuration
+## Configuração inicial
 
-After installation, run:
+Configure o provedor com:
 
 ```bash
+git-ai-assist config
+```
+
+Liste os provedores disponíveis:
+
+```bash
+git-ai-assist providers
+```
+
+Teste dependências, configuração e conectividade:
+
+```bash
+git-ai-assist doctor
+```
+
+Por dentro, o assistente mantém duas configurações:
+
+| Arquivo | Para que serve |
+|---|---|
+| `~/.config/git-ai-assist/config.env` | Provedor, URL, modelo, chave, autenticação e parâmetros globais. |
+| `~/.config/git-ai-assist/history.log` | Histórico dos comandos executados pela ferramenta. |
+| `<projeto>/.git-ai-assist/config.env` | Configuração opcional do projeto: branch padrão, auto-commit e modelo específico. |
+
+Na primeira execução, se não houver configuração global, o assistente abre o setup interativo. O comando `init` configura apenas o projeto atual:
+
+```bash
+cd /seu/projeto
 git-ai-assist init
 ```
 
-The setup assistant will ask for the information required to use the AI.
+### Ajustes rápidos sem abrir o setup
 
-You will need to:
+```bash
+# Ver a configuração atual (a chave aparece mascarada)
+git-ai-assist config show
 
-1. Choose an AI provider.
-2. Enter your API key.
-3. Configure the current project.
+# Alterar uma ou mais chaves específicas
+git-ai-assist config set LLM_MODEL=gpt-4o-mini
+git-ai-assist config set LLM_FAST_MODEL=llama-3.1-8b-instant
+```
 
-Once configured, Git AI Assist is ready to generate commits and reports.
+Chaves aceitas em `config set`: `LLM_TYPE`, `LLM_API_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_AUTH_TYPE`, `LLM_COMPAT`, `LLM_TEMPERATURE`, `LLM_MAX_TOKENS` e `LLM_FAST_MODEL`.
 
 ---
 
-# 🚀 Usage
+## Provedores suportados
 
-## Generate a commit message
+| Provedor | Modelo padrão | Autenticação |
+|---|---|---|
+| `groq` | `llama-3.3-70b-versatile` | chave de API |
+| `openai` | `gpt-4o-mini` | chave de API |
+| `xai` | `grok-2-latest` | chave de API |
+| `deepseek` | `deepseek-chat` | chave de API |
+| `openrouter` | `openai/gpt-oss-120b` | chave de API |
+| `ollama` | `llama3.1` | nenhuma (local) |
+| `anthropic` | `claude-3-5-sonnet-latest` | chave de API |
+| `custom` | você informa | conforme o serviço |
+
+Observações:
+
+- Os nomes e a disponibilidade dos modelos podem mudar nos provedores; no setup você pode trocar o modelo padrão.
+- Para Ollama, baixe o modelo antes (por exemplo, `ollama pull llama3.1`) e mantenha o serviço rodando em `http://localhost:11434`.
+- Opcionalmente, configure um `LLM_FAST_MODEL` mais barato/rápido para `ask`, `chat` e `review`.
+
+---
+
+## Uso
+
+### Perguntar e executar com permissão: `ask`
 
 ```bash
+git-ai-assist ask "como resetar o último commit?"
+```
+
+A resposta é curta e em português quando a pergunta é em português. Se houver um bloco de comandos, o Git AI Assist mostra os comandos detectados e pergunta antes de executar:
+
+```text
+Comandos detectados:
+  $ git reset --soft HEAD~1
+
+Executar agora? (y/n) [n]:
+```
+
+Para executar sem perguntar — use com cuidado — rode:
+
+```bash
+git-ai-assist ask -y "como descartar o último commit?"
+```
+
+A forma `git-ai-assist -y ask "..."` também funciona.
+
+### Conversar no terminal: `chat`
+
+```bash
+git-ai-assist chat
+```
+
+Digite `exit`, `quit`, `q` ou pressione Ctrl-D para sair. A conversa mantém as últimas mensagens da sessão em memória.
+
+### Commit e relatório diário
+
+```bash
+# Gera a mensagem; por padrão, pede confirmação antes de commitar
 git-ai-assist gen-commit
+
+# Contexto extra opcional
+git-ai-assist gen-commit "corrige o login quando o token expira"
+
+# Relatório do dia
+git-ai-assist gen-report "também investiguei a timeout da API de pagamentos"
 ```
 
-The tool analyzes the current changes and asks the AI to generate a commit message based on them.
+Aliases: `commit` para `gen-commit` e `report` para `gen-report`.
 
-You can also provide additional context:
+### Pull Request, revisão, explicação e changelog
 
 ```bash
-git-ai-assist gen-commit "Refactor authentication module"
+# Descrição de PR comparando a branch atual com main
+git-ai-assist gen-pr main
+
+# Revisão das alterações atuais (staged, não staged e novos arquivos)
+git-ai-assist review
+
+# Explicação de um commit em linguagem simples
+git-ai-assist explain HEAD
+git-ai-assist explain HEAD~1
+
+# Changelog entre refs; sem argumentos, usa a última tag ou a raiz
+git-ai-assist changelog v1.0.0 HEAD
 ```
 
----
+Se a base informada ao `gen-pr` não existir, o assistente procura `main`/`master` e branches remotas equivalentes, depois cai para `HEAD~1` ou para o início do histórico.
 
-## Generate a daily report
-
-```bash
-git-ai-assist gen-report
-```
-
-To provide additional context:
-
-```bash
-git-ai-assist gen-report "Fixed bug #123 in the payments API"
-```
-
-The result can be used in team communication tools such as Teams or Slack.
-
----
-
-## View changes
-
-Before sending the changes to the AI, you can inspect the current context:
+### Ver alterações e histórico
 
 ```bash
 git-ai-assist see-alt
-```
-
-This allows you to view the changes/diffs being considered.
-
----
-
-## View command history
-
-```bash
 git-ai-assist history
 ```
 
-Displays the history of commands executed by Git AI Assist.
+`see-alt` (alias `changes`) mostra status e diffs que seriam enviados como contexto. Arquivos de lock, logs e binários comuns são omitidos ou apenas marcados.
 
 ---
 
-# Commands
+## Tabela de comandos
 
-| Command                    | Description                              |
-| -------------------------- | ---------------------------------------- |
-| `git-ai-assist init`       | Configure the AI provider and project    |
-| `git-ai-assist gen-commit` | Generate an AI-powered commit message    |
-| `git-ai-assist gen-report` | Generate a daily report using AI         |
-| `git-ai-assist see-alt`    | Display the current changes/diffs        |
-| `git-ai-assist config`     | Reconfigure the provider and API key     |
-| `git-ai-assist history`    | Display command history                  |
+| Comando | Descrição |
+|---|---|
+| `git-ai-assist init` | Configura o projeto atual. |
+| `git-ai-assist config` | Reconfigura o provedor global de forma interativa. |
+| `git-ai-assist config show` | Mostra a configuração efetiva, com a chave mascarada. |
+| `git-ai-assist config set CHAVE=VALOR` | Altera chaves específicas da configuração global. |
+| `git-ai-assist providers` | Lista provedores, autenticação e modelo padrão. |
+| `git-ai-assist doctor` | Diagnóstico de dependências, repositório, configuração e API. |
+| `git-ai-assist gen-commit [nota]` | Gera mensagem de commit (alias: `commit`). |
+| `git-ai-assist gen-report [nota]` | Gera relatório diário (alias: `report`). |
+| `git-ai-assist gen-pr [base] [nota]` | Gera descrição de Pull Request (alias: `pr`). |
+| `git-ai-assist review [nota]` | Revisa as alterações atuais. |
+| `git-ai-assist explain [ref] [nota]` | Explica um commit em linguagem simples. |
+| `git-ai-assist changelog [de] [até]` | Gera changelog em Markdown. |
+| `git-ai-assist ask [-y] "pergunta"` | Responde de forma curta e executa comandos somente com permissão (ou com `-y`). |
+| `git-ai-assist chat` | Conversa interativa no terminal. |
+| `git-ai-assist see-alt` | Mostra status e diffs atuais (alias: `changes`). |
+| `git-ai-assist history` | Mostra o histórico de comandos da ferramenta. |
+| `git-ai-assist --help` / `--version` | Ajuda / versão instalada. |
 
----
+Opções globais:
 
-# AI Providers
-
-Git AI Assist can use different AI providers.
-
-| Provider   | Endpoint         | Models                |
-| ---------- | ---------------- | --------------------- |
-| **Groq**   | `api.groq.com`   | Llama, Mixtral, Gemma |
-| **OpenAI** | `api.openai.com` | GPT models            |
-| **xAI**    | `api.x.ai`       | Grok models           |
-
-Model availability may change depending on the provider.
-
-Git AI Assist does not host these models. Requests are made directly through the API of the configured provider.
-
----
-
-# Security and privacy
-
-Git AI Assist is designed to work with Git changes rather than requiring the entire project to be sent to the AI.
-
-### API Keys
-
-Credentials are stored with restricted permissions:
-
-```text
-600
-```
-
-This means the file can only be read and modified by its owner.
-
-### Never commit your credentials
-
-Do not upload files containing API keys to a public repository.
-
-For example:
-
-```text
-config.env
-```
-
-should never be committed.
-
-The project-specific directory is also automatically added to `.gitignore`.
-
-### About code sent to the AI
-
-Git AI Assist uses information from Git changes/diffs as context when generating results.
-
-This **does not mean that no code can leave your machine**: a diff can naturally contain portions of source code.
-
-Therefore, before using an AI provider, review that provider's privacy policies, data-retention policies, and API data usage terms.
+| Opção | Descrição |
+|---|---|
+| `-y`, `--yes` | Em `ask`, executa os comandos detectados sem perguntar. |
+| `--model MODELO` | Sobrescreve o modelo somente naquela execução. |
+| `-h`, `--help` | Mostra a ajuda. |
+| `-v`, `--version` | Mostra a versão. |
 
 ---
 
-# Configuration files
+## Segurança e privacidade
 
-Git AI Assist maintains both global and project-specific configuration.
-
-## Global configuration
-
-```text
-~/.config/git-ai-assist/
-
-├── config.env
-└── history.log
-```
-
-### `config.env`
-
-Contains global settings such as:
-
-* AI provider.
-* API key.
-* Other tool configuration.
-
-### `history.log`
-
-Stores the history of executed commands.
+- A configuração global é salva com permissões `600`; mesmo assim, **nunca** versione `config.env` nem compartilhe sua chave de API.
+- `config show` mascara a chave (por exemplo: `gsk_...7890`).
+- Os comandos `gen-commit`, `gen-report`, `review` e similares enviam ao provedor o contexto das alterações (status e diffs). Isso pode incluir trechos do seu código: revise a política de privacidade e retenção do provedor escolhido.
+- Em `ask`, nenhum comando é executado sem a sua confirmação, exceto quando você usa `-y`. Revise sempre os comandos — principalmente resets, remoções e operações destrutivas.
+- A configuração do projeto fica em `.git-ai-assist/` e pode ser adicionada ao `.gitignore` durante o `init`.
 
 ---
 
-## Project configuration
-
-Inside the Git project:
-
-```text
-.your-project/
-└── .git-ai-assist/
-    └── config.env
-```
-
-This file contains project-specific settings such as:
-
-* Branch.
-* Automatic commit settings.
-* Other project-related preferences.
-
-The `.git-ai-assist/` directory is automatically added to `.gitignore`.
-
----
-
-# Examples
-
-## Normal development workflow
-
-After implementing a feature:
+## Problemas comuns
 
 ```bash
-git status
+git-ai-assist doctor
 ```
 
-Review the changes:
+O `doctor` ajuda a identificar ausência de `git`/`curl`/`jq`, falta de configuração, chave inválida e falhas de rede/modelo.
 
-```bash
-git-ai-assist see-alt
-```
-
-Generate a commit message:
-
-```bash
-git-ai-assist gen-commit
-```
-
-After reviewing the message:
-
-```bash
-git commit -m "generated message"
-```
+- **Chave não configurada**: rode `git-ai-assist config`.
+- **Ollama não responde**: verifique se o serviço está ativo e se o modelo foi baixado (`ollama pull llama3.1`).
+- **“Nenhuma alteração detectada”**: rode `git status` e confirme que há mudanças rastreadas ou novos arquivos não ignorados.
+- **Ref inválida em `explain`/`changelog`**: use uma branch, tag ou hash existente (`git log --oneline` ajuda a conferir).
 
 ---
 
-## With additional context
-
-If the diff does not fully explain the purpose of the change:
+## Desenvolvimento
 
 ```bash
-git-ai-assist gen-commit "Fix authentication when the token expires"
-```
-
-The provided text is used as additional context during generation.
-
----
-
-## Daily report
-
-At the end of the day:
-
-```bash
-git-ai-assist gen-report
-```
-
-Or provide information that is not explicitly present in the diffs:
-
-```bash
-git-ai-assist gen-report "I also investigated the payment API timeout issue"
-```
-
----
-
-# Development
-
-To contribute to the project:
-
-```bash
-git clone https://github.com/YOUR_USERNAME/git-ai-assist.git
-
+git clone https://github.com/leandroleonard/git-ai-assist.git
 cd git-ai-assist
-
-git checkout -b feature/new-feature
+bash -n git-ai-assist.sh
+bash -n install.sh
+./git-ai-assist.sh --help
 ```
 
-Make your changes and create a commit:
+O projeto segue Conventional Commits nas mensagens de commit:
 
 ```bash
-git commit -m "feat: add new feature"
-```
-
-Push your branch:
-
-```bash
-git push origin feature/new-feature
-```
-
-Then open a Pull Request.
-
----
-
-# Conventional Commits
-
-The project follows the **Conventional Commits** specification.
-
-| Type       | Usage                            |
-| ---------- | -------------------------------- |
-| `feat`     | New feature                      |
-| `fix`      | Bug fix                          |
-| `docs`     | Documentation changes            |
-| `style`    | Formatting without logic changes |
-| `refactor` | Code refactoring                 |
-| `test`     | Adding or modifying tests        |
-| `chore`    | Maintenance tasks                |
-
-Example:
-
-```bash
-git commit -m "feat: add OpenAI provider support"
+git commit -m "feat: adiciona suporte ao provedor X"
 ```
 
 ---
 
-# License
+## Licença
 
-This project is distributed under the **MIT License**.
-
-See [`LICENSE`](LICENSE) for the complete license terms.
-
----
-
-# ⭐ Contribute
-
-If Git AI Assist is useful to you, consider leaving a ⭐ on the repository.
-
-Contributions, suggestions, and fixes are welcome.
-
+Este projeto está sob a **MIT License**. Veja [`LICENSE`](LICENSE) para os detalhes.
